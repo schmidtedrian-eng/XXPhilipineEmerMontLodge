@@ -248,7 +248,6 @@ namespace PhilippineLodge
             return Status == "Available";
 		}
 
-        // Maximum persons per room type: Solo Standard 1, Solo Med 1, Twin 2, Group 8.
         public int PaxLimit
         {
             get { return PaxLimitFor(RoomType); }
@@ -626,7 +625,6 @@ namespace PhilippineLodge
             DateAdded = dateAdded ?? DateHelper.Now();
         }
 
-		// Inventory limits: at most 50 units of one item, and at most 500 units of all equipment combined (gross).
 		public const int MaxPerItem = 50;
 		public const int GrossLimit = 500;
 
@@ -737,8 +735,6 @@ namespace PhilippineLodge
             private set { _dateTime = value; }
         }
 
-        // Condition of everyone involved, recorded when the call is completed.
-        // K9Condition holds one entry per dog, e.g. "K901=Healthy;K902=Injured".
         public string CallerCondition { get; private set; } = "";
         public string LeaderCondition { get; private set; } = "";
         public string K9Condition { get; private set; } = "";
@@ -911,8 +907,6 @@ namespace PhilippineLodge
             Assistants = "";
         }
 
-        // Called when a rescue call is closed. A healthy dog goes back to Available,
-        // a dog under observation or injured stays Unavailable until it recovers.
         public void ReturnFromOperation(string healthStatus)
         {
             HealthStatus = healthStatus;
@@ -1318,7 +1312,6 @@ namespace PhilippineLodge
         public static List<RescueCall> RescueCalls =new List<RescueCall>();
         public static List<K9Unit> K9Units = new List<K9Unit>();
 
-        // K9 rescue crews: leader name -> crew member names. Saved in k9_crews.csv.
         public static Dictionary<string, List<string>> K9Crews = new Dictionary<string, List<string>>();
 
         private static void LoadCrews()
@@ -1646,8 +1639,6 @@ namespace PhilippineLodge
             return prefix + n.ToString("D3");
         }
 
-        // Every ID number ever issued is remembered per prefix (STY, MED, SAR, SAL, ...)
-        // and saved in used_ids.csv, so a number is never given out twice, even after a row is deleted.
         public static Dictionary<string, int> UsedIds = new Dictionary<string, int>();
 
         private static void MarkUsed(string id)
@@ -1669,7 +1660,6 @@ namespace PhilippineLodge
                 int n;
                 if (f.Length >= 2 && int.TryParse(f[1], out n)) MarkUsed(f[0] + n);
             }
-            // Also count every ID already in the data, in case the ledger is missing or older.
             foreach (StayRecord x in Stays) MarkUsed(x.StayId);
             foreach (RescueCall x in RescueCalls) MarkUsed(x.CallId);
             foreach (Equipment x in EquipmentList) MarkUsed(x.Id);
@@ -1688,8 +1678,6 @@ namespace PhilippineLodge
             return prefix + n.ToString("D3");
         }
 
-        // Every stay, stay and rest or medication, gets the next STY### number.
-        // The category (shown as STY/MED) is kept in its own column.
         public static string NextStayId(string category)
         {
             return NextId("STY", 0);
@@ -1998,8 +1986,6 @@ namespace PhilippineLodge
             return items[index];
         }
 
-        // When true, menu choices stay on screen as "Question: answer" lines (selection
-        // menus erase themselves), so a whole flow can be read or screenshotted top to bottom.
         public static bool EchoChoices = false;
 
         public static void Echo(string title, string picked)
@@ -2330,15 +2316,12 @@ namespace PhilippineLodge
 
     public static class ChartHelper
     {
-        // Solid bar chart drawn with Spectre.Console's BarChart. hashUnit is kept for older callers and is no longer used.
         public static void BarChart(string title, List<string> labels, List<decimal> values, List<string> colors = null, decimal hashUnit = 0m)
         {
             AnsiConsole.MarkupLine("[bold white]{0}[/]", Markup.Escape(title));
             AnsiConsole.WriteLine();
             if (labels.Count == 0) { AnsiConsole.MarkupLine("[dim]No data for chart.[/]"); AnsiConsole.WriteLine(); return; }
 
-            // Bars are drawn in eighths of a cell, so small values still show,
-            // and any value above 0 gets at least a thin bar.
             const int BarWidth = 56;
             string[] partial = { "", "▏", "▎", "▍", "▌", "▋", "▊", "▉" };
             decimal max = 0m;
@@ -2385,13 +2368,10 @@ namespace PhilippineLodge
             int colWidth = expandedGrid ? 4 : 8;
             int margin = expandedGrid ? 30 : 24;
             int W = baseAnchors ? margin * 2 + n * colWidth : Math.Max(30, n * 6);
-            // Expanded grid: scale 0..top on 21 rows (2 rows per unit when top = 10)
             decimal top = Math.Max(10m, Math.Ceiling(max));
             Func<decimal, int> yOfExp = v => Math.Max(0, Math.Min(H - 1, (int)Math.Round((top - v) / top * 20m)));
             if (expandedGrid && baseAnchors)
             {
-                // the closing line drops one column per row, so the first point only
-                // needs as much room on the left as its height above 0
                 margin = (20 - yOfExp(values[0])) + 1;
                 W = margin + (n - 1) * colWidth + (20 - yOfExp(values[n - 1])) + 2;
             }
@@ -2468,7 +2448,6 @@ namespace PhilippineLodge
                 {
                     if (x < 0 || x >= W) continue;
                     int y = y1 + (int)Math.Round((y2 - y1) * (double)(x - x1) / (x2 - x1));
-                    // fill the rows between this column and the previous one so steep lines have no gaps
                     int lo = Math.Min(prevY, y), hi = Math.Max(prevY, y);
                     if (hi - lo > 1) { if (y > prevY) lo++; else hi--; }
                     else lo = hi = y;
@@ -2807,7 +2786,6 @@ namespace PhilippineLodge
             return null;
         }
 
-        // Every answer stays on screen in order, so the whole registration fits in one screenshot.
         private static Guest RegisterGuest()
         {
             InputHelper.EchoChoices = true;
@@ -2917,8 +2895,6 @@ namespace PhilippineLodge
             }
         }
 
-        // Runs a flow with every menu answer kept on screen, so all questions and
-        // answers stay stacked and can be captured in one screenshot.
         private static void WithEcho(Action flow)
         {
             InputHelper.EchoChoices = true;
@@ -3019,7 +2995,6 @@ namespace PhilippineLodge
                 }
             }
 
-            // Any other drug the guest wants, found by searching the supply list.
             while (InputHelper.AskYesNo(medTotal > 0 ? "Search for another drug?" : "Search for a drug not in the list?"))
             {
                 MedicalSupply extra = SearchAndPickSupply("Search drug");
@@ -3033,7 +3008,6 @@ namespace PhilippineLodge
                 RecordSale(extra.Name, "Medical Supplies", extra.Price * qty, method, guest.UserId, qty);
             }
 
-            // Medical equipment that will be used for the guest's conditions (one unit each).
             List<KeyValuePair<MedicalSupply, string>> equipment = EquipmentForConditions(symptoms);
             if (equipment.Count > 0)
             {
@@ -3096,8 +3070,6 @@ namespace PhilippineLodge
             return result;
         }
 
-        // Medical equipment (non-drug supplies) used automatically for each condition.
-        // Every equipment item is linked to at least one condition.
         private static readonly string[] ConditionEquipmentMap =
         {
             "Wound or bleeding|Tourniquet", "Wound or bleeding|Gauze Pads", "Wound or bleeding|Bandage Roll", "Wound or bleeding|Adhesive Tape", "Wound or bleeding|Disposable Gloves",
@@ -3107,7 +3079,6 @@ namespace PhilippineLodge
             "Shortness of breath|Pulse Oximeter", "Dizziness|Pulse Oximeter", "Cough|Face Masks", "Body aches|Cold Pack", "Headache|Cold Pack"
         };
 
-        // Equipment used for the selected conditions: (supply, condition it is used for).
         private static List<KeyValuePair<MedicalSupply, string>> EquipmentForConditions(List<string> conditions)
         {
             List<KeyValuePair<MedicalSupply, string>> result = new List<KeyValuePair<MedicalSupply, string>>();
@@ -3127,7 +3098,6 @@ namespace PhilippineLodge
             return result;
         }
 
-        // Supplies in stock (not expired) whose name or category matches the keyword; aliases like "panadol" work too.
         private static List<MedicalSupply> FindSupplies(string keyword)
         {
             List<string> terms = new List<string> { keyword.Trim() };
@@ -3147,7 +3117,6 @@ namespace PhilippineLodge
             return found;
         }
 
-        // Lets the user search the supply list by name and pick an item. Returns null on back or no match.
         private static MedicalSupply SearchAndPickSupply(string prompt)
         {
             AnsiConsole.MarkupLine("[grey]Type part of a name or category, e.g. paracetamol, ibuprofen, cough, allergy, eye, vitamins. 0 to go back.[/]");
@@ -3168,7 +3137,6 @@ namespace PhilippineLodge
 
         private static void GuestAvailSupplies(Guest guest)
         {
-            // Same layout as Avail Equipment: the full table, then numbered options of what can be availed.
             List<string[]> rows = new List<string[]>();
             foreach (MedicalSupply m in Database.MedicalSupplies)
                 rows.Add(new[] { m.SupplyId, Markup.Escape(m.Name), Markup.Escape(m.Category), m.Quantity + "/" + m.TotalQuantity, m.Price.ToString("N0"), ExpiryLabel(m), TablePrinter.StockFlagMarkup(m.StockStatus()) });
@@ -3363,7 +3331,6 @@ namespace PhilippineLodge
             ShowRoomsAvailable();
         }
 
-        // Live count of rooms with status Available, out of all rooms.
         private static void ShowRoomsAvailable()
         {
             int available = 0;
@@ -3531,7 +3498,6 @@ namespace PhilippineLodge
             return days + (days == 1 ? " day" : " days");
         }
 
-        // e.g. "OVERDUE (3)" in red; the column header says "Flag (days)"
         private static string OverdueFlag(StayRecord s)
         {
             return "[red]OVERDUE (" + OverdueDays(s) + ")[/]";
@@ -3789,7 +3755,6 @@ namespace PhilippineLodge
                 else if (r.Status != "Cancelled") open++;
             }
 
-			// Calls part, then a horizontal line, then the K9 part. Each part ends with its total.
 			Table table = new Table().Border(TableBorder.Rounded);
 			table.Title("Rescue Summary");
 			table.AddColumn("Metric");
@@ -4047,13 +4012,11 @@ namespace PhilippineLodge
                     if (k != null) dogs.Add(k);
                 }
 
-            // Keep the leader on the call record before the dogs are released.
             string leader = CallLeader(call);
             if (call.Leader == "" && leader != "") call.AssignLeader(leader);
 
             if (outcome == "Cancelled")
             {
-                // No one was hurt: dogs return as they left, no condition is recorded.
                 foreach (K9Unit k in dogs) k.ReturnFromOperation(k.HealthStatus);
                 call.Cancel();
                 Database.SaveAll();
@@ -4061,7 +4024,6 @@ namespace PhilippineLodge
                 return;
             }
 
-            // A call can only be completed once every living body involved has a status.
             AnsiConsole.MarkupLine("[cyan]Set the status of everyone involved in {0}. Choosing Back leaves the call open.[/]", call.CallId);
             string callerCond = InputHelper.Menu("Caller - " + call.CallerName, PersonConditions, c => c);
             if (callerCond == null) { AnsiConsole.MarkupLine("[yellow]Call {0} left open.[/]", call.CallId); return; }
@@ -4109,9 +4071,6 @@ namespace PhilippineLodge
             return c == "" ? "-" : Markup.Escape(c);
         }
 
-        // Health is based on the guest's current situation:
-        // active MED stay = Under Medication, active STY stay = Fit,
-        // treated before but not checked in now = Outpatient, otherwise Fit.
         private static string GuestHealth(Guest g)
         {
             bool activeStay = false;
@@ -4148,7 +4107,6 @@ namespace PhilippineLodge
 		private static void ViewStayHistory()
         {
 			string reportTitle = "Stay History";
-            // Oldest check-in first. Stay IDs are STY### (stay and rest) or MED### (medication).
             List<StayRecord> stays = new List<StayRecord>(Database.Stays);
             stays.Sort((a, b) => a.CheckIn.CompareTo(b.CheckIn));
             List<string[]> rows = new List<string[]>();
@@ -4161,8 +4119,6 @@ namespace PhilippineLodge
             TablePrinter.ShowMarkup(reportTitle, new[] { "Stay ID", "Guest", "Room", "Cat.", "Pax", "Check-In", "Nights", "Total (PHP)", "Status" }, rows);
         }
 
-        // Every given name becomes an initial: "Juan Miguel Dela Cruz" -> "J. M. Dela Cruz".
-        // Surname particles (Dela, De, Del, Delos, San, Santa, ...) stay with the surname. A single name is shown as is.
         private static readonly HashSet<string> SurnameParticles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "de", "dela", "del", "della", "delos", "de los", "da", "di", "dos", "das", "du", "la", "le", "los", "las",
@@ -4352,7 +4308,6 @@ namespace PhilippineLodge
 
         }
 
-        // Total units of all equipment in stock, optionally leaving one item out (used when editing it).
         private static int GrossEquipmentUnits(Equipment except = null)
         {
             int total = 0;
@@ -4775,10 +4730,6 @@ namespace PhilippineLodge
             }
         }
 
-        // ===== Personnel & Crews (admin) =====
-        // Admin can view, add, edit and delete staff accounts (personnel.csv) and K9 rescue crews
-        // (k9_crews.csv). Anyone on an active rescue operation cannot be renamed or deleted.
-
         private static readonly List<string> StaffRoles = new List<string> { "Teller", "Admin", "K9Comrade" };
 
         private static List<string> ShiftsFor(string role)
@@ -4793,7 +4744,6 @@ namespace PhilippineLodge
             return "K9P";
         }
 
-        // Leader of the crew this person belongs to (as leader or as member), or null.
         private static string CrewLeaderOf(string name)
         {
             foreach (KeyValuePair<string, List<string>> c in K9Crews)
@@ -4820,7 +4770,6 @@ namespace PhilippineLodge
             return false;
         }
 
-        // Rescue personnel who are not yet in any crew.
         private static List<string> FreeComrades()
         {
             List<string> free = new List<string>();
@@ -5210,7 +5159,6 @@ namespace PhilippineLodge
                     continue;
                 }
 
-                // Sales log and category tables use an end-exclusive copy of the period
                 DateTime? toInclusive = to.HasValue ? to.Value.AddTicks(-1) : (DateTime?)null;
                 ViewSales(from, toInclusive);
                 CategorizedRevenueReport(from, toInclusive);
@@ -5220,8 +5168,6 @@ namespace PhilippineLodge
             }
         }
 
-        // Time specification for the General Sales Report. Chunks the full sales database into a
-        // month-year, a year, a from-date to to-date range, or ALL. A bare month is not accepted.
         private static bool PickSalesPeriod(out string period, out string kind, out DateTime? from, out DateTime? to)
         {
             period = "";
@@ -5312,7 +5258,6 @@ namespace PhilippineLodge
             }
         }
 
-        // Accepts "December 2026", "Dec 2026", "12/2026", "12-2026" and "2026-12".
         private static bool TryParseMonthYear(string input, out int month, out int year)
         {
             month = 0;
@@ -5331,8 +5276,6 @@ namespace PhilippineLodge
             return month >= 1 && month <= 12 && year >= 1 && year <= 9999;
         }
 
-        // Cash vs online frequency polygon, bucketed like the breakdown table:
-        // month-year -> days, year -> months, range -> days (up to 31 days) or months, ALL -> years.
         private static void CashVsOnlineTotals(List<SaleRecord> sales, out decimal cash, out decimal online)
         {
             cash = 0m; online = 0m;
@@ -5343,7 +5286,6 @@ namespace PhilippineLodge
             }
         }
 
-        // Percentage of cash vs online for the chosen period.
         private static void CashVsOnlineShare(List<SaleRecord> sales)
         {
             decimal cash, online;
@@ -5353,7 +5295,6 @@ namespace PhilippineLodge
             AnsiConsole.WriteLine();
         }
 
-        // Sales inside [from, to) - "to" is the first moment after the period.
         private static List<SaleRecord> SalesInSegment(DateTime? from, DateTime? to)
         {
             List<SaleRecord> result = new List<SaleRecord>();
@@ -5388,7 +5329,6 @@ namespace PhilippineLodge
 
         private static void SalesCharts(string period, DateTime? from, DateTime? to)
         {
-            // Charts always show the full sales history; the bars inside the chosen period are highlighted.
             RevenueByYearChart(Database.Sales, from, to);
             RevenueByMonthChart(Database.Sales, from, to);
         }
@@ -5433,8 +5373,6 @@ namespace PhilippineLodge
             ChartLegend("year(s) in the selected period");
         }
 
-        // Month-year and year entries show the 12 months of that year. A range shows the months of the
-        // year it ends in. ALL shows the average revenue per calendar month across all years.
         private static void RevenueByMonthChart(List<SaleRecord> sales, DateTime? from, DateTime? to)
         {
             bool allYears = !from.HasValue && !to.HasValue;
@@ -5726,7 +5664,6 @@ namespace PhilippineLodge
                 string period, kind;
                 DateTime? from, end;
                 if (!PickSalesPeriod(out period, out kind, out from, out end)) continue;
-                // the period end is exclusive; these reports compare inclusively
                 DateTime? to = end.HasValue ? end.Value.AddTicks(-1) : (DateTime?)null;
 
                 AnsiConsole.MarkupLine("[bold cyan]{0} - {1}[/]", Markup.Escape(report), Markup.Escape(period));
@@ -5797,7 +5734,6 @@ namespace PhilippineLodge
                     Room rm = Database.FindRoom(shown.RoomNumber);
                     roomType = rm != null ? rm.RoomType : shown.Category;
                     checkIn = shown.CheckIn.Day();
-                    // actual checkout time when recorded; older records fall back to check-in + nights
                     if (!shown.IsActive())
                         checkOut = shown.CheckOutTime.HasValue ? shown.CheckOutTime.Value.Day() : shown.ExpectedCheckOut.Day();
                     if (shown.IsActive()) flag = "ACTIVE";
@@ -5923,7 +5859,6 @@ namespace PhilippineLodge
             { "tourney", new[] { "tourniquet" } }
         };
 
-        // Examples shown before each search so users know what they can type.
         private static readonly Dictionary<string, string[]> SearchExamples = new Dictionary<string, string[]>
         {
             { "Rooms", new[] { "101  (room number)", "Twin, Group, Solo Med  (room type)", "Available, Occupied  (status)", "1,200  (rate per night)" } },
